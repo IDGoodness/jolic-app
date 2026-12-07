@@ -4,20 +4,41 @@ import { useWakeLock } from '../hooks/useWakeLock.js';
 
 const SIZES = ['text-sm', 'text-base', 'text-lg', 'text-xl', 'text-2xl'];
 
+const HEADER_RE = /^\[?\s*(chorus(?:\s*\d+)?|bridge|rap(?:\s*\d+)?|verse(?:\s*\d+)?|stanza(?:\s*\d+)?|vamp|end|closing)\s*(?:[:;.]|\.{2,})?\s*(.*)$/i;
+
+function formatLabel(keyword) {
+  return keyword.replace(/\s+/g, ' ').trim().replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 // Splits lyrics into blocks on blank lines and tags each block with its section type.
 export function parseSections(text) {
   return text.split(/\n\s*\n/).map((raw) => {
-    const block = raw.trim();
-    const firstLine = block.split('\n')[0].toLowerCase();
+    const lines = raw.trim().split('\n').map((l) => l.trim());
+    const first = lines[0] || '';
     let label = null;
-    if (/^\[?\s*chorus/.test(firstLine) || /^\[?\s*chorus\s*\d/.test(firstLine)) label = 'Chorus';
-    else if (/^\[?\s*bridge/.test(firstLine)) label = 'Bridge';
-    else if (/^\[?\s*rap/.test(firstLine)) label = 'Rap';
-    else if (/^\[?\s*verse/.test(firstLine)) label = 'Verse';
-    else if (/^\[?\s*(vamp|intervene|call|rep)/.test(firstLine)) label = 'Section';
-    const lines = block.split('\n');
-    if (label && /^\[?[\w\s\d]+:?\]?$/.test(lines[0].trim()) && lines.length > 1) lines.shift();
-    return { label, lines: lines.map((l) => l.trim()) };
+
+    const match = first.match(HEADER_RE);
+    if (match) {
+      const [, keyword, rest] = match;
+      const cleanKey = keyword.toLowerCase();
+      const restTrimmed = rest.trim().replace(/\]$/, '').trim();
+
+      if (cleanKey === 'closing') {
+        label = restTrimmed ? `Closing · ${restTrimmed}` : 'Closing';
+        if (lines.length > 1) lines.shift();
+      } else if (!restTrimmed && lines.length === 1) {
+        // Standalone cue like "Chorus..." stays visible as a cue line.
+        label = formatLabel(keyword);
+      } else {
+        label = formatLabel(keyword);
+        if (restTrimmed) lines[0] = restTrimmed;
+        else lines.shift();
+      }
+    } else if (/^(call|say)\s*:/i.test(first)) {
+      label = 'Call & Response';
+    }
+
+    return { label, lines };
   });
 }
 
@@ -47,7 +68,9 @@ export default function LyricReader({ song, index, total, theme, onToggleTheme, 
         <button onClick={onClose} aria-label="Close" className="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10"><X size={22} /></button>
         <div className="text-center min-w-0 px-2">
           <p className="truncate font-display text-lg tracking-wide uppercase font-bold">{song.title}</p>
-          <p className="text-xs text-stone-600 dark:text-cream/60">Track #{song.order} · {index + 1} of {total}</p>
+          <p className="truncate text-xs text-stone-600 dark:text-cream/60">
+            {song.category}{song.scripture ? ` · ${song.scripture}` : ''} · {index + 1} of {total}
+          </p>
         </div>
         <div className="flex items-center gap-1">
           <button

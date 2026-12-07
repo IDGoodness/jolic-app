@@ -10,9 +10,9 @@ import FlierModal from './components/FlierModal.jsx';
 
 const FAV_KEY = 'jolic-favorites';
 const THEME_KEY = 'jolic-theme';
-const FILTERS = [
-  { id: 'all', label: 'All' },
+const BASE_FILTERS = [
   { id: 'setlist', label: 'Setlist Order' },
+  { id: 'all', label: 'All (A–Z)' },
   { id: 'favorites', label: 'Favorites' },
 ];
 
@@ -28,6 +28,15 @@ const isStandaloneMode = () => {
 };
 
 const songs = [...songsData].sort((a, b) => a.order - b.order);
+
+const CATEGORIES = [];
+for (const song of songs) {
+  const existing = CATEGORIES.find((c) => c.id === song.category);
+  if (existing) existing.count += 1;
+  else CATEGORIES.push({ id: song.category, label: song.category, count: 1 });
+}
+
+const ALL_FILTERS = [...BASE_FILTERS, ...CATEGORIES];
 
 export default function App() {
   const [query, setQuery] = useState('');
@@ -82,9 +91,33 @@ export default function App() {
     const q = query.trim().toLowerCase();
     let list = filter === 'all' ? [...songs].sort((a, b) => a.title.localeCompare(b.title)) : songs;
     if (filter === 'favorites') list = list.filter((s) => favorites.has(s.id));
-    if (q) list = list.filter((s) => s.title.toLowerCase().includes(q) || s.lyrics.toLowerCase().includes(q));
+    else if (filter !== 'setlist' && filter !== 'all') list = list.filter((s) => s.category === filter);
+    if (q) {
+      list = list.filter((s) =>
+        s.title.toLowerCase().includes(q) ||
+        s.lyrics.toLowerCase().includes(q) ||
+        s.category.toLowerCase().includes(q) ||
+        (s.scripture && s.scripture.toLowerCase().includes(q))
+      );
+    }
     return list;
   }, [query, filter, favorites]);
+
+  const groupedSections = useMemo(() => {
+    if (filter === 'all' || filter === 'favorites') return null;
+    const sections = [];
+    const byCategory = new Map();
+    visible.forEach((song, idx) => {
+      let group = byCategory.get(song.category);
+      if (!group) {
+        group = { category: song.category, items: [] };
+        byCategory.set(song.category, group);
+        sections.push(group);
+      }
+      group.items.push({ song, idx });
+    });
+    return sections;
+  }, [visible, filter]);
 
   const toggleFavorite = (id) => setFavorites((prev) => {
     const next = new Set(prev);
@@ -123,8 +156,8 @@ export default function App() {
       />
       <ConcertInfo totalTracks={songs.length} onOpenFlier={() => setShowFlier(true)} />
 
-      <div className="sticky top-14 z-10 flex gap-2.5 px-4 py-3 bg-paper/95 dark:bg-stage/95 backdrop-blur-sm transition-colors overflow-x-auto no-scrollbar">
-        {FILTERS.map((f) => (
+      <div className="sticky top-14 z-10 flex gap-2 px-4 py-3 bg-paper/95 dark:bg-stage/95 backdrop-blur-sm transition-colors overflow-x-auto no-scrollbar">
+        {ALL_FILTERS.map((f) => (
           <button
             key={f.id}
             onClick={() => setFilter(f.id)}
@@ -139,19 +172,49 @@ export default function App() {
         ))}
       </div>
 
-      <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-6 px-4 pb-10">
-        {visible.map((song, idx) => (
-          <li key={song.id} className="list-none">
-            <SongCard
-              song={song}
-              isFavorite={favorites.has(song.id)}
-              onToggleFavorite={toggleFavorite}
-              onOpen={() => openSong(idx)}
-            />
-          </li>
-        ))}
-        {visible.length === 0 && <li className="col-span-full px-4 py-6 text-stone-500 dark:text-cream/50">No songs match.</li>}
-      </ul>
+      {visible.length === 0 ? (
+        <p className="px-4 py-8 text-stone-500 dark:text-cream/50">No songs match.</p>
+      ) : groupedSections ? (
+        <div className="space-y-8 px-4 pb-10">
+          {groupedSections.map((section) => (
+            <section key={section.category}>
+              <div className="flex items-baseline justify-between gap-3 pb-3 mb-4 border-b border-stone-300/80 dark:border-white/10">
+                <h2 className="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide text-[#14110F] dark:text-cream">
+                  {section.category}
+                </h2>
+                <span className="text-xs font-medium uppercase tracking-wider text-crimson dark:text-limepop shrink-0">
+                  {section.items.length} {section.items.length === 1 ? 'song' : 'songs'}
+                </span>
+              </div>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-6">
+                {section.items.map(({ song, idx }) => (
+                  <li key={song.id} className="list-none">
+                    <SongCard
+                      song={song}
+                      isFavorite={favorites.has(song.id)}
+                      onToggleFavorite={toggleFavorite}
+                      onOpen={() => openSong(idx)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-6 px-4 pb-10">
+          {visible.map((song, idx) => (
+            <li key={song.id} className="list-none">
+              <SongCard
+                song={song}
+                isFavorite={favorites.has(song.id)}
+                onToggleFavorite={toggleFavorite}
+                onOpen={() => openSong(idx)}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
 
       {openIndex !== null && visible[openIndex] && (
         <LyricReader
@@ -168,7 +231,8 @@ export default function App() {
 
       {showMenu && (
         <MenuDrawer
-          filters={FILTERS}
+          filters={BASE_FILTERS}
+          categories={CATEGORIES}
           activeFilter={filter}
           favoritesCount={favorites.size}
           totalTracks={songs.length}
