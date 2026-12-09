@@ -7,6 +7,7 @@ import InstallModal from './components/InstallModal.jsx';
 import ConcertInfo from './components/ConcertInfo.jsx';
 import MenuDrawer from './components/MenuDrawer.jsx';
 import FlierModal from './components/FlierModal.jsx';
+import { Analytics } from "@vercel/analytics/react";
 
 const FAV_KEY = 'jolic-favorites';
 const THEME_KEY = 'jolic-theme';
@@ -154,7 +155,10 @@ export default function App() {
         theme={theme}
         onToggleTheme={toggleTheme}
       />
-      <ConcertInfo totalTracks={songs.length} onOpenFlier={() => setShowFlier(true)} />
+      <ConcertInfo
+        totalTracks={songs.length}
+        onOpenFlier={() => setShowFlier(true)}
+      />
 
       <div className="sticky top-14 z-10 flex gap-2 px-4 py-3 bg-paper/95 dark:bg-stage/95 backdrop-blur-sm transition-colors overflow-x-auto no-scrollbar">
         {ALL_FILTERS.map((f) => (
@@ -163,8 +167,8 @@ export default function App() {
             onClick={() => setFilter(f.id)}
             className={`px-3.5 py-1.5 rounded-lg text-sm whitespace-nowrap transition-colors ${
               filter === f.id
-                ? 'bg-[#14110F] text-cream dark:bg-limepop dark:text-[#14110F] font-semibold'
-                : 'bg-paper-card text-[#14110F] hover:bg-stone-300/80 dark:bg-white/10 dark:text-cream/85 dark:hover:bg-white/15'
+                ? "bg-[#14110F] text-cream dark:bg-limepop dark:text-[#14110F] font-semibold"
+                : "bg-paper-card text-[#14110F] hover:bg-stone-300/80 dark:bg-white/10 dark:text-cream/85 dark:hover:bg-white/15"
             }`}
           >
             {f.label}
@@ -173,7 +177,9 @@ export default function App() {
       </div>
 
       {visible.length === 0 ? (
-        <p className="px-4 py-8 text-stone-500 dark:text-cream/50">No songs match.</p>
+        <p className="px-4 py-8 text-stone-500 dark:text-cream/50">
+          No songs match.
+        </p>
       ) : groupedSections ? (
         <div className="space-y-8 px-4 pb-10">
           {groupedSections.map((section) => (
@@ -183,7 +189,8 @@ export default function App() {
                   {section.category}
                 </h2>
                 <span className="text-xs font-medium uppercase tracking-wider text-crimson dark:text-limepop shrink-0">
-                  {section.items.length} {section.items.length === 1 ? 'song' : 'songs'}
+                  {section.items.length}{" "}
+                  {section.items.length === 1 ? "song" : "songs"}
                 </span>
               </div>
               <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-6">
@@ -224,7 +231,9 @@ export default function App() {
           theme={theme}
           onToggleTheme={toggleTheme}
           onPrev={() => setOpenIndex((i) => Math.max(0, i - 1))}
-          onNext={() => setOpenIndex((i) => Math.min(visible.length - 1, i + 1))}
+          onNext={() =>
+            setOpenIndex((i) => Math.min(visible.length - 1, i + 1))
+          }
           onClose={() => setOpenIndex(null)}
         />
       )}
@@ -247,7 +256,14 @@ export default function App() {
       )}
 
       {showFlier && <FlierModal onClose={() => setShowFlier(false)} />}
-      {showInstall && <InstallModal isIOS={showIOSGuide} onInstall={install} onClose={() => setShowInstall(false)} />}
+      {showInstall && (
+        <InstallModal
+          isIOS={showIOSGuide}
+          onInstall={install}
+          onClose={() => setShowInstall(false)}
+        />
+      )}
+      <Analytics />
     </div>
   );
 }
