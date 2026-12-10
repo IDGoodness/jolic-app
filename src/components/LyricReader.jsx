@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Moon, Pause, Play, Sun, X } from 'lucide-react';
 import { useWakeLock } from '../hooks/useWakeLock.js';
-import { getYouTubeVideoId, useAudioPlayer } from '../audio-player-context.jsx';
+import { isSongPlayable, useAudioPlayer } from '../audio-player-context.jsx';
 
 const SIZES = ['text-sm', 'text-base', 'text-lg', 'text-xl', 'text-2xl'];
 
@@ -49,7 +49,7 @@ export default function LyricReader({ song, index, total, theme, onToggleTheme, 
   const isDark = theme === 'dark';
   const { currentSong, isPlaying, isOnline, playSong, togglePlay } = useAudioPlayer();
   const isCurrentSong = currentSong?.id === song.id;
-  const canPlay = Boolean(getYouTubeVideoId(song.youtubeId)) && isOnline;
+  const canPlay = isSongPlayable(song) && isOnline;
   useWakeLock(true);
 
   useEffect(() => {
@@ -150,7 +150,7 @@ export default function LyricReader({ song, index, total, theme, onToggleTheme, 
           disabled={!canPlay}
           aria-label={
             !isOnline ? 'Audio unavailable offline' :
-              !getYouTubeVideoId(song.youtubeId) ? 'Audio is not available for this song' :
+              !isSongPlayable(song) ? 'Audio is not available for this song' :
                 isCurrentSong && isPlaying ? 'Pause song' : 'Play song'
           }
           className="flex items-center gap-2 rounded-lg bg-crimson px-3 py-2 text-sm font-semibold text-cream hover:bg-crimson-deep disabled:cursor-not-allowed disabled:opacity-45 dark:bg-limepop dark:text-[#14110F] dark:hover:bg-limepop/80"
@@ -158,7 +158,7 @@ export default function LyricReader({ song, index, total, theme, onToggleTheme, 
           {isCurrentSong && isPlaying ? <Pause size={17} /> : <Play size={17} />}
           <span>
             {!isOnline ? 'Offline' :
-              !getYouTubeVideoId(song.youtubeId) ? 'Add YouTube ID' :
+              !isSongPlayable(song) ? 'Audio unavailable' :
                 isCurrentSong && isPlaying ? 'Pause' : 'Play'}
           </span>
         </button>

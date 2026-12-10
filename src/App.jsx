@@ -194,7 +194,7 @@ export default function App() {
                   {section.items.length === 1 ? "song" : "songs"}
                 </span>
               </div>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-6">
+              <ul className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {section.items.map(({ song, idx }) => (
                   <li key={song.id} className="list-none">
                     <SongCard
@@ -210,7 +210,7 @@ export default function App() {
           ))}
         </div>
       ) : (
-        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-6 px-4 pb-10">
+        <ul className="grid grid-cols-1 gap-x-4 gap-y-5 px-4 pb-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {visible.map((song, idx) => (
             <li key={song.id} className="list-none">
               <SongCard

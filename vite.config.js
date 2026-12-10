@@ -28,6 +28,10 @@ export default defineConfig({
             urlPattern: /^https?:\/\/(?:[^/]+\.)?(?:youtube\.com|youtube-nocookie\.com|ytimg\.com|googlevideo\.com)(?:\/|$)/i,
             handler: 'NetworkOnly',
           },
+          {
+            urlPattern: /^https?:\/\/(?:[^/]+\.)*vercel-storage\.com(?:\/|$)/i,
+            handler: 'NetworkOnly',
+          },
         ],
       }
     })
