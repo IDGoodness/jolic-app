@@ -21,7 +21,15 @@ export default defineConfig({
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' }
         ]
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,ico,png,svg,json,jpg,woff2}'] }
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,json,jpg,woff2}'],
+        runtimeCaching: [
+          {
+            urlPattern: /^https?:\/\/(?:[^/]+\.)?(?:youtube\.com|youtube-nocookie\.com|ytimg\.com|googlevideo\.com)(?:\/|$)/i,
+            handler: 'NetworkOnly',
+          },
+        ],
+      }
     })
   ]
 });

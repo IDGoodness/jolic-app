@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Moon, Sun, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Moon, Pause, Play, Sun, X } from 'lucide-react';
 import { useWakeLock } from '../hooks/useWakeLock.js';
+import { getYouTubeVideoId, useAudioPlayer } from '../audio-player-context.jsx';
 
 const SIZES = ['text-sm', 'text-base', 'text-lg', 'text-xl', 'text-2xl'];
 
@@ -42,10 +43,13 @@ export function parseSections(text) {
   });
 }
 
-export default function LyricReader({ song, index, total, theme, onToggleTheme, onPrev, onNext, onClose }) {
+export default function LyricReader({ song, index, total, theme, onToggleTheme, onPrev, onNext, onClose, isAudioActive }) {
   const [sizeIdx, setSizeIdx] = useState(2);
   const mainRef = useRef(null);
   const isDark = theme === 'dark';
+  const { currentSong, isPlaying, isOnline, playSong, togglePlay } = useAudioPlayer();
+  const isCurrentSong = currentSong?.id === song.id;
+  const canPlay = Boolean(getYouTubeVideoId(song.youtubeId)) && isOnline;
   useWakeLock(true);
 
   useEffect(() => {
@@ -63,7 +67,7 @@ export default function LyricReader({ song, index, total, theme, onToggleTheme, 
   }, [index, total, onPrev, onNext, onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 bg-paper text-[#14110F] dark:bg-stage-elevated dark:text-cream flex flex-col transition-colors">
+    <div className={`fixed inset-0 z-50 bg-paper text-[#14110F] dark:bg-stage-elevated dark:text-cream flex flex-col transition-colors ${isAudioActive ? 'pb-24' : ''}`}>
       <div className="flex items-center justify-between px-4 py-3 border-b border-stone-300/80 dark:border-white/10">
         <button
           onClick={onClose}
@@ -125,7 +129,7 @@ export default function LyricReader({ song, index, total, theme, onToggleTheme, 
         ))}
       </main>
 
-      <div className="flex items-center justify-between px-4 py-3 border-t border-stone-300/80 dark:border-white/10">
+      <div className="flex items-center justify-between gap-2 px-4 py-3 border-t border-stone-300/80 dark:border-white/10">
         <button
           onClick={onPrev}
           disabled={index === 0}
@@ -140,16 +144,24 @@ export default function LyricReader({ song, index, total, theme, onToggleTheme, 
         >
           Next <ChevronRight size={20} />
         </button>
-        {song.youtubeId && (
-          <a
-            href={`https://www.youtube.com/watch?v=${song.youtubeId}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm text-crimson mt-1 d-block"
-          >
-            Open on YouTube Music
-          </a>
-        )}
+        <button
+          type="button"
+          onClick={() => (isCurrentSong ? togglePlay() : playSong(song))}
+          disabled={!canPlay}
+          aria-label={
+            !isOnline ? 'Audio unavailable offline' :
+              !getYouTubeVideoId(song.youtubeId) ? 'Audio is not available for this song' :
+                isCurrentSong && isPlaying ? 'Pause song' : 'Play song'
+          }
+          className="flex items-center gap-2 rounded-lg bg-crimson px-3 py-2 text-sm font-semibold text-cream hover:bg-crimson-deep disabled:cursor-not-allowed disabled:opacity-45 dark:bg-limepop dark:text-[#14110F] dark:hover:bg-limepop/80"
+        >
+          {isCurrentSong && isPlaying ? <Pause size={17} /> : <Play size={17} />}
+          <span>
+            {!isOnline ? 'Offline' :
+              !getYouTubeVideoId(song.youtubeId) ? 'Add YouTube ID' :
+                isCurrentSong && isPlaying ? 'Pause' : 'Play'}
+          </span>
+        </button>
       </div>
     </div>
   );

@@ -8,6 +8,7 @@ import ConcertInfo from './components/ConcertInfo.jsx';
 import MenuDrawer from './components/MenuDrawer.jsx';
 import FlierModal from './components/FlierModal.jsx';
 import { Analytics } from "@vercel/analytics/react";
+import { useAudioPlayer } from './audio-player-context.jsx';
 
 const FAV_KEY = 'jolic-favorites';
 const THEME_KEY = 'jolic-theme';
@@ -40,6 +41,7 @@ for (const song of songs) {
 const ALL_FILTERS = [...BASE_FILTERS, ...CATEGORIES];
 
 export default function App() {
+  const { currentSong } = useAudioPlayer();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('setlist');
   const [theme, setTheme] = useState(() => {
@@ -145,7 +147,7 @@ export default function App() {
   const canInstall = !isInstalled && (!!deferredPrompt || showIOSGuide);
 
   return (
-    <div className="min-h-screen bg-paper text-[#14110F] dark:bg-stage dark:text-cream transition-colors">
+    <div className={`min-h-screen bg-paper text-[#14110F] dark:bg-stage dark:text-cream transition-colors ${currentSong ? 'pb-24' : ''}`}>
       <Navbar
         query={query}
         onQuery={setQuery}
@@ -159,7 +161,6 @@ export default function App() {
         totalTracks={songs.length}
         onOpenFlier={() => setShowFlier(true)}
       />
-
       <div className="sticky top-14 z-10 flex gap-2 px-4 py-3 bg-paper/95 dark:bg-stage/95 backdrop-blur-sm transition-colors overflow-x-auto no-scrollbar">
         {ALL_FILTERS.map((f) => (
           <button
@@ -226,6 +227,7 @@ export default function App() {
       {openIndex !== null && visible[openIndex] && (
         <LyricReader
           song={visible[openIndex]}
+          isAudioActive={Boolean(currentSong)}
           index={openIndex}
           total={visible.length}
           theme={theme}
