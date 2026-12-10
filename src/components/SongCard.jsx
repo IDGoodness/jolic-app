@@ -37,16 +37,37 @@ export default function SongCard({ song, isFavorite, onToggleFavorite, onOpen })
       </button>
       <div className="flex gap-3 pt-2.5">
         <div className="flex-1 min-w-0">
-          <h3 className="font-medium text-sm leading-snug line-clamp-2">{song.title}</h3>
-          <p className="text-xs text-stone-600 dark:text-cream/60 mt-0.5 truncate">{subtitle}</p>
+          <h3 className="font-medium text-sm leading-snug line-clamp-2">
+            {song.title}
+          </h3>
+          <p className="text-xs text-stone-600 dark:text-cream/60 mt-0.5 truncate">
+            {subtitle}
+          </p>
         </div>
         <button
           onClick={() => onToggleFavorite(song.id)}
-          aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+          aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
           className="self-start p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10"
         >
-          <Heart size={18} className={isFavorite ? 'fill-red-500 text-red-500' : 'text-stone-500 dark:text-cream/55'} />
+          <Heart
+            size={18}
+            className={
+              isFavorite
+                ? "fill-red-500 text-red-500"
+                : "text-stone-500 dark:text-cream/55"
+            }
+          />
         </button>
+        {song.youtubeId && (
+          <a
+            href={`https://www.youtube.com/watch?v=${song.youtubeId}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-crimson mt-1 d-block"
+          >
+            Open on YouTube Music
+          </a>
+        )}
       </div>
     </article>
   );

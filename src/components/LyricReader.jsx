@@ -65,27 +65,52 @@ export default function LyricReader({ song, index, total, theme, onToggleTheme, 
   return (
     <div className="fixed inset-0 z-50 bg-paper text-[#14110F] dark:bg-stage-elevated dark:text-cream flex flex-col transition-colors">
       <div className="flex items-center justify-between px-4 py-3 border-b border-stone-300/80 dark:border-white/10">
-        <button onClick={onClose} aria-label="Close" className="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10"><X size={22} /></button>
+        <button
+          onClick={onClose}
+          aria-label="Close"
+          className="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10"
+        >
+          <X size={22} />
+        </button>
         <div className="text-center min-w-0 px-2">
-          <p className="truncate font-display text-lg tracking-wide uppercase font-bold">{song.title}</p>
+          <p className="truncate font-display text-lg tracking-wide uppercase font-bold">
+            {song.title}
+          </p>
           <p className="truncate text-xs text-stone-600 dark:text-cream/60">
-            {song.category}{song.scripture ? ` · ${song.scripture}` : ''} · {index + 1} of {total}
+            {song.category}
+            {song.scripture ? ` · ${song.scripture}` : ""} · {index + 1} of{" "}
+            {total}
           </p>
         </div>
         <div className="flex items-center gap-1">
           <button
             onClick={onToggleTheme}
-            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
             className="p-1.5 rounded bg-paper-card hover:bg-stone-300/80 dark:bg-white/10 dark:hover:bg-white/20"
           >
             {isDark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-          <button onClick={() => setSizeIdx((i) => Math.max(0, i - 1))} className="px-2 py-1 rounded bg-paper-card hover:bg-stone-300/80 dark:bg-white/10 dark:hover:bg-white/20 text-sm" aria-label="Smaller text">A-</button>
-          <button onClick={() => setSizeIdx((i) => Math.min(SIZES.length - 1, i + 1))} className="px-2 py-1 rounded bg-paper-card hover:bg-stone-300/80 dark:bg-white/10 dark:hover:bg-white/20 text-base" aria-label="Larger text">A+</button>
+          <button
+            onClick={() => setSizeIdx((i) => Math.max(0, i - 1))}
+            className="px-2 py-1 rounded bg-paper-card hover:bg-stone-300/80 dark:bg-white/10 dark:hover:bg-white/20 text-sm"
+            aria-label="Smaller text"
+          >
+            A-
+          </button>
+          <button
+            onClick={() => setSizeIdx((i) => Math.min(SIZES.length - 1, i + 1))}
+            className="px-2 py-1 rounded bg-paper-card hover:bg-stone-300/80 dark:bg-white/10 dark:hover:bg-white/20 text-base"
+            aria-label="Larger text"
+          >
+            A+
+          </button>
         </div>
       </div>
 
-      <main ref={mainRef} className={`flex-1 overflow-y-auto px-6 py-6 ${SIZES[sizeIdx]} leading-relaxed`}>
+      <main
+        ref={mainRef}
+        className={`flex-1 overflow-y-auto px-6 py-6 ${SIZES[sizeIdx]} leading-relaxed`}
+      >
         {parseSections(song.lyrics).map((section, i) => (
           <section key={i} className="mb-6">
             {section.label && (
@@ -93,18 +118,38 @@ export default function LyricReader({ song, index, total, theme, onToggleTheme, 
                 {section.label}
               </p>
             )}
-            {section.lines.map((line, j) => <p key={j}>{line}</p>)}
+            {section.lines.map((line, j) => (
+              <p key={j}>{line}</p>
+            ))}
           </section>
         ))}
       </main>
 
       <div className="flex items-center justify-between px-4 py-3 border-t border-stone-300/80 dark:border-white/10">
-        <button onClick={onPrev} disabled={index === 0} className="flex items-center gap-1 px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-30">
+        <button
+          onClick={onPrev}
+          disabled={index === 0}
+          className="flex items-center gap-1 px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-30"
+        >
           <ChevronLeft size={20} /> Prev
         </button>
-        <button onClick={onNext} disabled={index === total - 1} className="flex items-center gap-1 px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-30">
+        <button
+          onClick={onNext}
+          disabled={index === total - 1}
+          className="flex items-center gap-1 px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-30"
+        >
           Next <ChevronRight size={20} />
         </button>
+        {song.youtubeId && (
+          <a
+            href={`https://www.youtube.com/watch?v=${song.youtubeId}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-crimson mt-1 d-block"
+          >
+            Open on YouTube Music
+          </a>
+        )}
       </div>
     </div>
   );
